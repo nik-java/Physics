@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator – Simulation</title>
+<style>
+  body{font-family:Verdana,Geneva,sans-serif;margin:0;padding:18px 10px;background:#fff;color:#222}
+  h2{color:#5b2a7e;font-size:18px;margin:0 0 18px 4px;max-width:840px;margin-left:auto;margin-right:auto}
+  #outer{margin:0 auto;width:840px;transform-origin:top left}
+  #sim{position:relative;width:840px;height:400px;background:#eee;font-size:13px;font-weight:bold}
+  #cv{position:absolute;left:0;top:0;width:840px;height:400px}
+  .c{position:absolute;left:10px;white-space:nowrap;display:flex;align-items:center;gap:6px;cursor:pointer}
+  .c input{margin:0;width:14px;height:14px;cursor:pointer}
+  button{position:absolute;left:10px;width:220px;height:28px;font:bold 13px Verdana,Geneva,sans-serif;
+    background:linear-gradient(#d9d9d9,#c4c4c4);border:1px solid #999;border-radius:2px;cursor:pointer;color:#222}
+  button:hover{background:linear-gradient(#e4e4e4,#cfcfcf)}
+  input[type=range]{position:absolute;left:10px;top:140px;width:218px;height:16px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:4px;background:#5b2a7e}
+  input[type=range]::-moz-range-track{height:4px;background:#5b2a7e}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#5b2a7e;margin-top:-6px}
+  input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#5b2a7e}
+  #rpm{position:absolute;left:10px;width:220px;top:157px;text-align:center}
+  #cap{font-weight:normal;font-size:13px;color:#444;margin:14px 0 0 0;text-align:center}
+  #txt{font-weight:normal;font-size:14px;line-height:1.6;margin-top:22px}
+</style>
+</head>
+<body>
+<h2>Generator - Simulation</h2>
+<div id="outer">
+  <div id="sim">
+    <canvas id="cv"></canvas>
+    <label class="c" style="top:21px"><input type="radio" name="m" value="ring" checked>Ohne Kommutator</label>
+    <label class="c" style="top:51px"><input type="radio" name="m" value="comm">Mit Kommutator</label>
+    <button id="rev" style="top:91px">Umgekehrte Richtung</button>
+    <input type="range" id="sl" min="0" max="12" step="0.1" value="6">
+    <div id="rpm">6,0 U/min</div>
+    <button id="pau" style="top:201px">Pause</button>
+    <label class="c" style="top:253px"><input type="checkbox" id="cMove" checked>Bewegungsrichtung</label>
+    <label class="c" style="top:283px"><input type="checkbox" id="cField" checked>Magnetfeld</label>
+    <label class="c" style="top:313px"><input type="checkbox" id="cCur" checked>Richtung des induzierten Stroms</label>
+  </div>
+  <p id="cap">Abb. 1 Generator.</p>
+  <p id="txt">Diese Simulation zeigt einen Generator, der aus Gründen der Übersichtlichkeit auf die wesentlichsten Teile reduziert ist. Anstelle eines Ankers mit vielen Windungen und einem Eisenkern dreht sich hier nur eine einzige rechtwinklige Leiterschleife.</p>
+</div>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+  var dpr=Math.max(1,window.devicePixelRatio||1);
+  cv.width=840*dpr;cv.height=400*dpr;
+
+  // ---- Zustand ----
+  var mode='ring',dir=1,rpm=6,paused=false;
+  var theta=0.5,theta0=0.5,t=0,T=40; // T: Zeitfenster des Diagramms in s
+  function omega(){return rpm/60*2*Math.PI;}
+  function reset(){theta0=theta;t=0;}
+  function f(th){var s=Math.sin(th);return dir*(mode==='ring'?s:Math.abs(s));}
+
+  // ---- Steuerung ----
+  document.querySelectorAll('input[name=m]').forEach(function(r){
+    r.addEventListener('change',function(){mode=r.value;reset();});
+  });
+  document.getElementById('rev').onclick=function(){dir=-dir;reset();};
+  var sl=document.getElementById('sl'),rl=document.getElementById('rpm');
+  sl.oninput=function(){rpm=parseFloat(sl.value);rl.textContent=rpm.toFixed(1).replace('.',',')+' U/min';reset();};
+  var pb=document.getElementById('pau');
+  pb.onclick=function(){paused=!paused;pb.textContent=paused?'Weiter':'Pause';};
+  var cMove=document.getElementById('cMove'),cField=document.getElementById('cField'),cCur=document.getElementById('cCur');
+
+  // ---- Zeichenhilfen (Koordinaten wie im Panel, Ursprung oben links bei 127/62) ----
+  var OX=578,OY=278;
+  function S(x,y,z){return [OX+x+0.97*z,OY-y+0.31*z];}
+  function P(pts,fill,stroke,lw){
+    ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke();}
+  }
+  function L(pts,c,w){
+    ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+    ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke();
+  }
+  function head(x,y,a,s,c){
+    ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();
+    ctx.moveTo(s,0);ctx.lineTo(-s,-s*0.6);ctx.lineTo(-s,s*0.6);ctx.closePath();
+    ctx.fillStyle=c;ctx.fill();ctx.restore();
+  }
+  function arrow(x1,y1,x2,y2,c,w,hs){L([[x1,y1],[x2,y2]],c,w);head(x2,y2,Math.atan2(y2-y1,x2-x1),hs,c);}
+  function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=c;ctx.fill();}
+
+  // ---- Magnet ----
+  function magnet(){
+    // grün (Südpol) hinten
+    P([[462,235],[527,235],[527,345],[462,345]],'#176b17');
+    P([[405,235],[462,235],[462,392],[405,352]],'#1f8a1f');
+    // rot (Nordpol) hinten
+    P([[462,168],[527,190],[527,235],[462,235]],'#b30000');
+    P([[405,127],[462,168],[462,235],[405,235]],'#d40000');
+    // Rückwand (weiß)
+    P([[527,204],[632,237],[632,374],[527,345]],'#fff');
+  }
+  function magnetFront(){
+    // oberer Arm (rot)
+    P([[527,190],[641,226],[641,240],[527,204]],'#b30000');
+    P([[405,127],[698,200],[641,226],[462,168]],'#e60000');
+    P([[641,226],[698,200],[698,212],[641,240]],'#c20000');
+    // unterer Arm (grün)
+    P([[462,345],[527,345],[698,393],[641,414],[462,392]],'#2a9a2a');
+    P([[462,392],[641,414],[641,426],[462,404]],'#176b17');
+    P([[641,414],[698,393],[698,405],[641,426]],'#1f8a1f');
+  }
+  function field(){
+    if(!cField.checked)return;
+    [545,566,588,609,631].forEach(function(x){
+      var y1=204+0.29*(x-527)+8,y2=345+0.46*(x-527)-6;
+      L([[x,y1],[x,y2-6]],'#86e486',2);
+      head(x,y2,Math.PI/2,5,'#3cd03c');
+      head(x,y1+(y2-y1)*0.45,Math.PI/2,4,'#5bdc5b');
+    });
+  }
+
+  // ---- Leiterschleife ----
+  function loop(th,sLoop){
+    var r=40,c=Math.cos(th),s=Math.sin(th);
+    var A0=S(r*c,r*s,-45),A1=S(r*c,r*s,45),B1=S(-r*c,-r*s,45),B0=S(-r*c,-r*s,-45);
+    var EA=S(22*c,22*s,90),EB=S(-22*c,-22*s,90);
+    L([A1,EA],'#e00000',2);L([B1,EB],'#e00000',2);
+    L([A1,A0,B0,B1],'#e00000',2);
+    if(rpm>0&&cMove.checked){
+      var v=[-Math.sin(th)*dir,-Math.cos(th)*dir]; // Bildschirmrichtung (y nach unten)
+      var pa=S(r*c,r*s,0),pb2=S(-r*c,-r*s,0),len=28;
+      arrow(pa[0],pa[1],pa[0]+v[0]*len,pa[1]+v[1]*len,'#111',2,5);
+      arrow(pb2[0],pb2[1],pb2[0]-v[0]*len,pb2[1]-v[1]*len,'#111',2,5);
+    }
+    if(cCur.checked&&rpm>0&&Math.abs(sLoop)>0.06){
+      var sg=sLoop>0?1:-1,za=Math.atan2(0.31,0.97);
+      var pa2=S(r*c,r*s,6),pb3=S(-r*c,-r*s,6);
+      head(pa2[0],pa2[1],sg>0?za:za+Math.PI,6,'#e00000');
+      head(pb3[0],pb3[1],sg>0?za+Math.PI:za,6,'#e00000');
+      var pm=S(0,0,-45),ba=Math.atan2(-s,c); // Richtung B->A am hinteren Ende
+      head(pm[0],pm[1],sg>0?ba:ba+Math.PI,6,'#e00000');
+    }
+  }
+
+  // ---- Kommutator / Schleifringe, Bürsten ----
+  var brush={xt:663,xb:663,yt:262,yb:347};
+  function wheel(){
+    var C=S(0,0,125);
+    L([C,S(0,0,152)],'#555',4);
+    ctx.beginPath();ctx.ellipse(C[0],C[1],24,28,0,0,7);ctx.fillStyle='#757575';ctx.fill();
+    ctx.strokeStyle='#444';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  function contacts(th){
+    function br(x,y){ctx.fillStyle='#b8732e';ctx.fillRect(x-6,y,12,15);ctx.strokeStyle='#5a3510';ctx.lineWidth=1;ctx.strokeRect(x-6,y,12,15);}
+    if(mode==='comm'){
+      var C=S(0,0,90),rx=24,ry=30;
+      ctx.beginPath();ctx.ellipse(C[0],C[1],rx,ry,0,0,7);ctx.fillStyle='#b8732e';ctx.fill();
+      ctx.strokeStyle='#7a4a1c';ctx.lineWidth=1.5;ctx.stroke();
+      var a=th+Math.PI/2,dx=rx*Math.cos(a),dy=-ry*Math.sin(a);
+      ctx.save();ctx.beginPath();ctx.ellipse(C[0],C[1],rx,ry,0,0,7);ctx.clip();
+      L([[C[0]-dx*1.2,C[1]-dy*1.2],[C[0]+dx*1.2,C[1]+dy*1.2]],'#111',7);ctx.restore();
+      brush.xt=brush.xb=C[0];brush.yt=C[1]-ry-14;brush.yb=C[1]+ry-1;
+      br(brush.xt,brush.yt);br(brush.xb,brush.yb);
+    }else{
+      var C1=S(0,0,82),C2=S(0,0,98),rx2=19,ry2=26;
+      [C1,C2].forEach(function(C){
+        ctx.beginPath();ctx.ellipse(C[0],C[1],rx2,ry2,0,0,7);
+        ctx.strokeStyle='#b8732e';ctx.lineWidth=8;ctx.stroke();
+        ctx.strokeStyle='#8a5220';ctx.lineWidth=1;ctx.stroke();
+      });
+      brush.xt=C1[0];brush.yt=C1[1]-ry2-15;brush.xb=C2[0];brush.yb=C2[1]+ry2-1;
+      br(brush.xt,brush.yt);br(brush.xb,brush.yb);
+    }
+  }
+
+  // ---- Stromkreis, Messgerät ----
+  function wires(u){
+    var xt=brush.xt,xb=brush.xb,red='#e50000';
+    L([[xt,brush.yt],[xt,237],[773,237],[773,398],[757,398]],red,2);
+    L([[898,396],[942,396],[942,222],[773,222],[773,237]],red,2);
+    L([[708,398],[xb,398],[xb,brush.yb+15]],red,2);
+    L([[xb,398],[xb,432],[835,432],[835,406]],red,2);
+    // Widerstand
+    ctx.beginPath();ctx.moveTo(718,388);ctx.lineTo(748,388);ctx.arc(748,398.5,10.5,-Math.PI/2,Math.PI/2);
+    ctx.lineTo(718,409);ctx.arc(718,398.5,10.5,Math.PI/2,Math.PI*1.5);ctx.closePath();
+    ctx.fillStyle='#fafafa';ctx.fill();ctx.strokeStyle='#888';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='#222';ctx.font='bold 11px Verdana';ctx.textAlign='center';ctx.fillText('R',733,402);
+    dot(773,398,3,red);dot(xb,398,3,red);
+    if(cCur.checked&&rpm>0&&Math.abs(u)>0.06){
+      var sg=u>0?1:-1,z=6;
+      head(718,237,sg>0?0:Math.PI,z,red);
+      head(773,318,sg>0?Math.PI/2:-Math.PI/2,z,red);
+      head(740,398,sg>0?Math.PI:0,z,red);
+      head(xb,372,sg>0?-Math.PI/2:Math.PI/2,z,red);
+    }
+  }
+  function meter(u){
+    P([[795,260],[917,238],[917,414],[817,430],[795,420]],'#0a9bdc','#0877a8',1);
+    P([[818,266],[915,244],[915,344],[818,344]],'#fff');
+    P([[818,344],[915,344],[915,414],[817,430],[818,420]],'#0a9bdc');
+    // Skala
+    ctx.strokeStyle='#222';ctx.lineWidth=1.5;
+    [830,849,868,886,905].forEach(function(x,i){
+      var y=266-(x-818)*0.226+8;
+      L([[x,y+(i===2?0:2)],[x,y+10]],'#222',i===2?1.5:1);
+    });
+    ctx.fillStyle='#222';ctx.font='11px Verdana';ctx.textAlign='center';ctx.fillText('0',868,262);
+    // Zeiger
+    ctx.save();ctx.beginPath();ctx.rect(818,240,97,106);ctx.clip();
+    var a=Math.max(-1,Math.min(1,u*rpm/12))*40*Math.PI/180;
+    var px=868,py=348;
+    L([[px,py],[px+82*Math.sin(a),py-82*Math.cos(a)]],'#111',1.5);
+    ctx.restore();
+    // Beschriftung
+    ctx.fillStyle='#fff';ctx.font='bold 22px Verdana';ctx.textAlign='center';
+    ctx.fillText('\u2212',828,398);ctx.fillText('+',898,390);
+    ctx.font='bold 18px Verdana';ctx.fillText('V',864,402);
+    dot(835,406,3,'#111');dot(898,396,3,'#111');
+  }
+
+  // ---- Diagramm ----
+  function graph(){
+    var ax=728,ay=128,wpx=197;
+    L([[718,ay],[936,ay]],'#222',1);head(938,ay,0,4,'#222');
+    L([[ax,168],[ax,96]],'#222',1);head(ax,93,-Math.PI/2,4,'#222');
+    ctx.fillStyle='#222';ctx.font='italic bold 12px Verdana';ctx.textAlign='center';
+    ctx.fillText('U',716,90);ctx.fillText('t',938,143);
+    var amp=Math.min(38,44*rpm/12),w=omega();
+    ctx.beginPath();
+    for(var i=0;i<=wpx;i++){
+      var tt=i/wpx*T,y=ay-amp*f(theta0+dir*w*tt);
+      i?ctx.lineTo(ax+i,y):ctx.moveTo(ax+i,y);
+    }
+    ctx.strokeStyle='#111';ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.stroke();
+    dot(ax+t/T*wpx,ay-amp*f(theta),3.5,'#1e8cff');
+  }
+
+  // ---- Gesamtbild ----
+  function draw(){
+    ctx.setTransform(dpr,0,0,dpr,-127*dpr,-62*dpr);
+    ctx.fillStyle='#eee';ctx.fillRect(127,62,840,400);
+    var sLoop=dir*Math.sin(theta)*(rpm>0?1:0);
+    var u=f(theta)*(rpm>0?1:0);
+    magnet();field();
+    loop(theta,sLoop);
+    magnetFront();
+    wheel();contacts(theta);
+    wires(u);meter(u);graph();
+  }
+
+  // ---- Animation ----
+  var last=null;
+  function frame(now){
+    if(last===null)last=now;
+    var dt=Math.min(0.1,(now-last)/1000);last=now;
+    if(!paused){
+      t+=dt;
+      if(t>T){theta=theta0+dir*omega()*T;theta0=theta;t=0;}
+      theta=theta0+dir*omega()*t;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---- Skalierung auf kleinen Bildschirmen ----
+  var outer=document.getElementById('outer');
+  function fit(){
+    var s=Math.min(1,(window.innerWidth-20)/840);
+    outer.style.transform='scale('+s+')';
+    outer.style.marginLeft=Math.max(0,(window.innerWidth-840*s)/2)+'px';
+    outer.style.height=(outer.scrollHeight*s)+'px';
+  }
+  window.addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
