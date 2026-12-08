@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Lärm-City – Schütze deine Ohren</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd0f2;color:#fff;font-family:system-ui,"Segoe UI",Roboto,sans-serif;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.p{position:fixed;background:rgba(14,28,48,.86);border:2px solid rgba(255,255,255,.16);border-radius:16px;padding:10px 14px;backdrop-filter:blur(6px);box-shadow:0 6px 20px #0006;z-index:5}
+#xp{top:10px;left:10px;width:min(270px,41vw)}#hp{top:10px;right:10px;width:min(300px,46vw)}
+#mid{top:10px;left:50%;transform:translateX(-50%);display:flex;gap:16px;font-size:17px;white-space:nowrap}
+.bar{height:17px;border-radius:9px;margin-top:6px;overflow:hidden;background:linear-gradient(90deg,#e74c3c55 0 33%,#f1c40f55 33% 66%,#2ecc7155 66%)}
+.bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .9s ease,background .9s}
+.sm{font-size:13px;opacity:.85;margin-top:4px}
+#hint{bottom:14px;left:50%;transform:translateX(-50%);font-size:14px;text-align:center;transition:opacity 1s;max-width:70vw}
+#joy{position:fixed;left:22px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid rgba(255,255,255,.5);z-index:6;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
+@media (hover:hover) and (pointer:fine){#joy{display:none}}
+#btns{position:fixed;right:14px;bottom:20px;display:flex;gap:8px;z-index:6}
+#btns button{font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid #fff4;background:rgba(14,28,48,.86);color:#fff;cursor:pointer}
+#m{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0008;z-index:20;padding:10px}
+.card{background:#13233b;border:2px solid #2d4a73;border-radius:22px;padding:20px 22px;max-width:600px;width:100%;max-height:94vh;overflow:auto;box-shadow:0 20px 60px #000a;line-height:1.45}
+.h1{font-size:28px;font-weight:800;margin-bottom:8px}.lab{margin:12px 0 4px;font-weight:700;color:#9fd8ff}
+.bigdb{font-size:56px;font-weight:900;text-align:center;margin:6px 0}
+.dbrow b{font-size:40px}.warn{background:#4a2d1b;border-left:5px solid #ff9f43;padding:8px 12px;border-radius:8px}
+.scale{height:12px;border-radius:6px;background:linear-gradient(90deg,#2ecc71,#f1c40f 45%,#e67e22 70%,#e74c3c);position:relative;margin:8px 0 14px}
+.scale i{position:absolute;top:-5px;width:6px;height:22px;background:#fff;border-radius:3px;left:0;box-shadow:0 0 6px #000}
+.ch{display:inline-block;padding:9px 13px;margin:3px;border-radius:22px;background:#2a3b57;border:2px solid transparent;cursor:pointer;font-size:16px}
+.ch.on{background:#17608a;border-color:#4dd0ff}
+.b{background:linear-gradient(#35c46a,#1f9d4f);color:#fff;border:0;border-radius:14px;padding:13px 20px;font-size:18px;font-weight:700;cursor:pointer;margin:4px 6px 0 0}
+.b.g{background:#3a4b66}.b:disabled{opacity:.45}.row{margin-top:14px}
+.prod{display:flex;gap:12px;align-items:center;background:#1c3150;border-radius:14px;padding:10px;margin:8px 0}.pe{font-size:42px}
+.sh{animation:sh .12s infinite}@keyframes sh{25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}}
+#end{position:fixed;inset:0;display:none;overflow:auto;background:linear-gradient(#1b1238,#0d2540);z-index:30;padding:20px;touch-action:pan-y}
+.wrap{max-width:820px;margin:0 auto}.two{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.msg{background:#16406a;border-radius:18px;padding:6px 20px 14px;margin:16px 0}.disc{font-size:14px;opacity:.85;background:#0005;padding:10px;border-radius:10px}
+#end{user-select:text}
+#mini{top:96px;left:10px;padding:3px;width:166px;height:auto}
+input{font-size:20px;padding:10px 14px;border-radius:12px;border:2px solid #4dd0ff;background:#0e1c30;color:#fff;width:100%;max-width:260px;user-select:text;-webkit-user-select:text}
+@media(max-width:820px){#mid{top:84px;font-size:14px;gap:10px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui" style="display:none">
+ <div class="p" id="xp"><b>🛡️ XP – Gehörschutz</b><span id="xpv" style="float:right">0/100</span><div class="bar"><i id="xpb" style="background:#4dd0ff"></i></div><div class="sm" id="eq"></div></div>
+ <div class="p" id="mid"><span>📍 Orte <b id="vis">0/10</b></span><span>🪙 <b id="coin">0</b></span><span>🔊 <b id="dbh">40</b> dB</span></div>
+ <div class="p" id="hp"><b>👂 Ohrgesundheit</b><span id="hpv" style="float:right">100 %</span><div class="bar"><i id="hpb"></i></div><div class="sm" id="hps"></div></div>
+ <canvas id="mini" class="p" width="160" height="144"></canvas>
+ <div id="joy"><i></i></div>
+ <div id="btns"><button id="bi">🎒 Inventar</button><button id="bs">🔊</button><button id="bl">⟲</button><button id="br">⟳</button></div>
+ <div class="p" id="hint">🚶 Bewegen: WASD / Pfeiltasten / Joystick · Kamera drehen: Q/E, ⟲⟳ oder Wischen · Tippe auf ein Gebäude, um dorthin zu gehen</div>
+</div>
+<div id="m"><div class="card" id="card"></div></div>
+<div id="end"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+if(typeof THREE==='undefined'){document.body.innerHTML='<p style="padding:30px;font:20px sans-serif;color:#000">Three.js konnte nicht geladen werden – bitte Internetverbindung prüfen.</p>';throw 0}
+/* ---------- Daten ---------- */
+const PL=[
+{id:'konzert',n:'Konzert',e:'🎤',db:105,x:-90,z:-60,c:0x8e44ad,h:11,d:'Riesige Lautsprecher, Schlagzeug und Bass direkt vor der Bühne – der ganze Körper vibriert.',f:'Ab etwa 100 dB können Hörzellen schon nach wenigen Minuten dauerhaft geschädigt werden. Danach: Pfeifen im Ohr.'},
+{id:'flug',n:'Flugzeugshow',e:'✈️',db:120,x:-30,z:-60,c:0x2980b9,h:9,d:'Düsenjets donnern im Tiefflug über das Publikum.',f:'Nahe an der Schmerzgrenze: Schon wenige Sekunden ohne Schutz können das Gehör bleibend schädigen.'},
+{id:'disco',n:'Disco',e:'🪩',db:100,x:30,z:-60,c:0x3b2a6b,h:8,d:'Dröhnender Bass, Nebelmaschine und Lichtshow – man versteht sein Gegenüber kaum.',f:'Bei etwa 100 dB ist schon eine Viertelstunde riskant. Das Pfeifen nach dem Besuch ist ein Warnsignal!'},
+{id:'bau',n:'Baustelle',e:'🏗️',db:90,x:90,z:-60,c:0x9a9a9a,h:7,d:'Presslufthammer, Bagger und Kreissäge – ein ständiges, hartes Dröhnen.',f:'Rund 90 dB: Nach einigen Stunden täglich droht Lärmschwerhörigkeit – deshalb tragen Bauarbeiter Gehörschutz.'},
+{id:'shop',n:'Shop',e:'🏪',db:55,x:-30,z:0,c:0x27ae60,h:7,d:'Ein ruhiger Laden mit Gehörschutz für laute Orte.',f:'Gehörschutz kann den Pegel am Ohr um 20–30 dB senken.'},
+{id:'kino',n:'Kino',e:'🎬',db:85,x:30,z:0,c:0xc0392b,h:9,d:'Explosionen und Filmmusik in Surround-Sound.',f:'Etwa 85 dB: Für ein bis zwei Stunden meist unkritisch, bei häufigem Besuch summiert sich die Belastung.'},
+{id:'bib',n:'Bibliothek',e:'📚',db:30,x:-90,z:60,c:0xb08968,h:9,d:'Nur Blättern und leises Flüstern.',f:'Kein Risiko – hier kann sich das Gehör erholen.'},
+{id:'park',n:'Park',e:'🌳',db:40,x:-90,z:0,c:0x4caf50,h:0,d:'Vogelgezwitscher, Blätterrauschen und ein plätschernder Brunnen.',f:'Kein Risiko – Ruhe tut den Ohren gut.'},
+{id:'strasse',n:'Straße',e:'🚗',db:75,x:90,z:0,c:0x555a63,h:0,d:'Autos, Hupen und knatternde Motorräder an einer viel befahrenen Kreuzung.',f:'Dauerhafter Verkehrslärm ab ca. 65–70 dB macht Stress und kann langfristig das Herz-Kreislauf-System belasten.'},
+{id:'museum',n:'Museum',e:'🏛️',db:40,x:-30,z:60,c:0x9e9a90,h:9,d:'Leise Schritte und gedämpftes Murmeln in großen, hallenden Sälen.',f:'Kein Risiko – ein ruhiger Ort für ausgeruhte Ohren.'},
+{id:'wald',n:'Wald',e:'🌲',db:35,x:30,z:60,c:0x2e7d32,h:0,d:'Wind in den Baumkronen, knackende Äste und ein paar Vögel.',f:'Kein Risiko – Naturgeräusche entspannen, das Gehör kommt zur Ruhe.'}];
+const PR=[
+{id:'stoepsel',n:'Ohrstöpsel',e:'👂',red:20,p:15,xp:25,t:'Klein und günstig. Gute Lärmreduzierung, wenn sie richtig sitzen.'},
+{id:'kapsel',n:'Kapselgehörschutz',e:'🛡️',red:30,p:35,xp:45,t:'Die Kapseln decken das ganze Ohr ab: hohe Lärmreduzierung.'},
+{id:'kopf',n:'Schutzkopfhörer',e:'🎧',red:22,p:25,xp:30,t:'Bequem und mit Polster. Gute Lärmreduzierung.'}];
+const HRS=[.5,1,2],W=16,D=14,SPD=13;
+let pname='Spieler',st,H=1,paused=true,ready=false,cur=null,mode='',target=null,yaw=0,mute=false;
+const lock={},keys={};
+function reset(){st={hp:100,coins:50,xp:0,inv:[],eq:null,log:[]};H=1;for(const k in lock)lock[k]=0}
+reset();
+const col=db=>`hsl(${clamp(120-(db-40)*1.6,0,120)},80%,58%)`;
+const pr=id=>PR.find(x=>x.id==id),esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const effDb=p=>p.db-(st.eq?pr(st.eq).red:0);
+const lossFn=(L,h)=>L<55?0:Math.min(45,7*Math.sqrt(h/(8/Math.pow(2,(L-85)/3))));
+/* ---------- Audio ---------- */
+let AC,ns,ng,fl;
+function au(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.12,t='sine',v=.05){const a=au();if(!a||mute)return;const o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function ambient(db,on){const a=au();if(!a)return;if(!ns&&on){const b=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;ns=a.createBufferSource();ns.buffer=b;ns.loop=true;fl=a.createBiquadFilter();fl.type='lowpass';ng=a.createGain();ng.gain.value=0;ns.connect(fl).connect(ng).connect(a.destination);ns.start()}
+if(!ng)return;fl.frequency.value=300+Math.max(0,db-30)*25;ng.gain.setTargetAtTime(on&&!mute?Math.min(.12,.004*Math.pow(1.06,db-30)):0,a.currentTime,.2)}
+/* ---------- Three.js Grundlagen ---------- */
+const R=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(50,1,.5,600);
+function resize(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const tex=(c,rx=1,ry=1)=>{const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+const mt=(c,r=.75,em)=>new THREE.MeshStandardMaterial({color:c,roughness:r,emissive:em||0});
+const mk=(geo,mat,x=0,y=0,z=0,par)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(par===undefined?S:par).add(m);return m};
+const box=(w,h,d,c,x,y,z,par,em)=>mk(new THREE.BoxGeometry(w,h,d),mt(c,.75,em),x,y,z,par);
+const cyl=(r1,r2,h,c,x,y,z,par,seg=12)=>mk(new THREE.CylinderGeometry(r1,r2,h,seg),mt(c),x,y,z,par);
+const anim=[];let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+S.background=tex(cv(2,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#3f93e0');q.addColorStop(.7,'#bfe0f7');q.addColorStop(1,'#e9f5fc');g.fillStyle=q;g.fillRect(0,0,w,h)}));
+S.fog=new THREE.Fog(0xcfe6f7,160,420);
+S.add(new THREE.HemisphereLight(0xdcefff,0x587a3c,.8));
+const sun=new THREE.DirectionalLight(0xfff0d0,1.5);sun.position.set(70,100,45);sun.castShadow=true;
+sun.shadow.mapSize.set(innerWidth<900?1024:2048,innerWidth<900?1024:2048);
+Object.assign(sun.shadow.camera,{left:-95,right:95,top:95,bottom:-95,near:10,far:260});sun.shadow.bias=-.0004;S.add(sun,sun.target);
+/* Boden, Straßen */
+const grass=tex(cv(128,128,(g,w,h)=>{g.fillStyle='#5f9e48';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`hsl(${95+rnd()*25},45%,${35+rnd()*14}%)`;g.fillRect(rnd()*w,rnd()*h,2,2)}}),130,130);
+mk(new THREE.PlaneGeometry(1000,1000).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:grass,roughness:1}),0,0,0).castShadow=false;
+const road=tex(cv(256,64,(g,w,h)=>{g.fillStyle='#3a3e44';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(${rnd()*255|0},${rnd()*255|0},${rnd()*255|0},.06)`;g.fillRect(rnd()*w,rnd()*h,2,2)}g.fillStyle='#e8e8e8';g.fillRect(0,h/2-2,128,4);g.fillStyle='#c9c9c9';g.fillRect(0,2,w,2);g.fillRect(0,h-4,w,2)}),20,1);
+const walk=tex(cv(64,64,(g,w,h)=>{g.fillStyle='#b9bcc2';g.fillRect(0,0,w,h);g.strokeStyle='#9b9ea5';g.strokeRect(0,0,w,h)}),58,1);
+[[0,-30],[0,30],[0,90],[1,-60],[1,0],[1,60]].forEach(([v,l])=>{
+ const s=mk(new THREE.PlaneGeometry(320,12).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:walk,roughness:.9}),0,.01,0);
+ const r=mk(new THREE.PlaneGeometry(320,8).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({map:road,roughness:.9}),0,.02+v*.001,0);
+ [s,r].forEach(m=>{m.castShadow=false;if(v){m.rotation.y=Math.PI/2;m.position.x=l}else m.position.z=l})});
+/* Berge & Wolken */
+for(let i=0;i<16;i++){const a=i/16*6.28,r=300+rnd()*40,s=45+rnd()*50;mk(new THREE.ConeGeometry(s,s*1.3,7),mt(i%3?0x6f8f6a:0x8a9aa8,1),Math.cos(a)*r,s*.5,Math.sin(a)*r).castShadow=false}
+const clouds=[];for(let i=0;i<10;i++){const g=new THREE.Group();for(let j=0;j<4;j++)mk(new THREE.SphereGeometry(5+rnd()*4,12,8),new THREE.MeshStandardMaterial({color:0xffffff,emissive:0xbbbbbb,roughness:1}),j*6,rnd()*2,rnd()*3,g).castShadow=false;g.position.set(rnd()*500-250,55+rnd()*25,rnd()*500-250);S.add(g);clouds.push(g)}
+anim.push((t,dt)=>clouds.forEach(c=>{c.position.x+=dt*2;if(c.position.x>270)c.position.x=-270}));
+/* Bäume */
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);S.add(g);cyl(.3*s,.4*s,2.6*s,0x6b4a2b,0,1.3*s,0,g,7);[0x2e7d32,0x43a047].forEach((c,i)=>mk(new THREE.IcosahedronGeometry((2.1-i*.6)*s,1),mt(c,.9),0,(3.3+i*1.8)*s,0,g))}
+for(let i=0,n=0;i<1500&&n<110;i++){const x=rnd()*340-170,z=rnd()*340-170;if(PL.some(p=>Math.abs(x-p.x)<22&&Math.abs(z-p.z)<20)||[-60,0,60].some(l=>Math.abs(x-l)<8)||[-30,30,90].some(l=>Math.abs(z-l)<8)||(Math.abs(x-90)<30&&Math.abs(z-60)<30))continue;n++;tree(x,z,.9+rnd()*.9)}
+/* Schilder */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function sign(p,y){const c=cv(512,160,(g,w,h)=>{g.fillStyle='rgba(255,255,255,.96)';rr(g,6,6,w-12,h-12,30);g.fill();g.lineWidth=10;g.strokeStyle='#'+new THREE.Color(p.c).offsetHSL(0,.1,.1).getHexString();g.stroke();g.textAlign='center';g.fillStyle='#16263d';g.font='bold 58px system-ui,sans-serif';g.fillText(p.e+' '+p.n,w/2,86);g.fillStyle='#d35400';g.font='600 36px system-ui,sans-serif';g.fillText(p.db+' dB',w/2,134)});
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),depthTest:false,transparent:true,fog:false}));s.scale.set(15,4.7,1);s.position.set(p.x,y,p.z);s.renderOrder=9;S.add(s)}
+/* Flugzeug */
+function plane(sc=1){const g=new THREE.Group(),w=0xf2f2f2;cyl(.9,.9,9,w,0,0,0,g,12).rotation.z=Math.PI/2;const n=mk(new THREE.ConeGeometry(.9,2,12),mt(0xcc2222),5.5,0,0,g);n.rotation.z=-Math.PI/2;box(2.2,.2,12,w,.5,-.1,0,g);box(1.4,.2,4,w,-4,0,0,g);box(1.4,2,.2,0xcc2222,-4,1,0,g);g.scale.setScalar(sc);return g}
+function car(c){const g=new THREE.Group();box(4.2,1,2,c,0,.9,0,g);box(2.2,.9,1.8,0xcfe6f5,-.2,1.8,0,g);[[-1.4,-1],[-1.4,1],[1.4,-1],[1.4,1]].forEach(([x,z])=>{cyl(.45,.45,.4,0x111111,x,.45,z,g,12).rotation.x=Math.PI/2});S.add(g);return g}
+const hue=(m,t,o=0)=>{m.material.emissive.setHSL((t*.3+o)%1,1,.5);m.material.color.copy(m.material.emissive)};
+/* Orte bauen */
+const RC=[],pick=[],rings=[],winC=cv(128,128,(g,w,h)=>{g.fillStyle='#f3eee4';g.fillRect(0,0,w,h);for(let i=0;i<2;i++)for(let j=0;j<2;j++){g.fillStyle='#46698a';g.fillRect(14+i*60,14+j*60,40,42);g.fillStyle='#a9d2ec';g.fillRect(14+i*60,14+j*60,40,16)}});
+function bld(p){
+ const g=new THREE.Group();g.position.set(p.x,0,p.z);S.add(g);const has=p.h>0;
+ const pad=box(28,.3,24,p.id==='park'?0x73b457:p.id==='wald'?0x5a9a45:p.id==='strasse'?0x3a3d42:0xc3c6cc,0,.15,0,g);pad.castShadow=false;box(5,.04,12,0xb9bcc2,0,.02,18,g).castShadow=false;
+ if(has){const side=new THREE.MeshStandardMaterial({map:tex(winC,2,Math.max(1,Math.round(p.h/6))),color:p.c,roughness:.7}),top=mt(0x777777);
+  const b=new THREE.Mesh(new THREE.BoxGeometry(W,p.h,D),[side,side,top,top,side,side]);b.position.y=p.h/2+.3;b.castShadow=b.receiveShadow=true;g.add(b);pick.push(b);b.userData.p=p;
+  box(W+1,1,D+1,0x2c3e50,0,p.h+.8,0,g);box(3.4,5,.3,0x2b1d12,0,2.8,D/2+.05,g);
+  RC.push({x0:p.x-W/2,x1:p.x+W/2,z0:p.z-D/2,z1:p.z+D/2})}
+ else{const b=new THREE.Mesh(new THREE.BoxGeometry(24,10,20),new THREE.MeshBasicMaterial({visible:false}));b.position.y=5;b.userData.p=p;g.add(b);pick.push(b)}
+ const FZ=D/2;
+ switch(p.id){
+ case'konzert':[-1,1].forEach(s=>box(2.6,5,2.4,0x1b1b1f,s*7.5,2.8,FZ+2,g));box(16,.5,.5,0x333333,0,8,FZ+2,g);
+  const l=[0,1,2,3].map(i=>box(1.2,1.2,1.2,0xff3366,-4.5+i*3,7,FZ+2,g,0xff3366));anim.push(t=>l.forEach((m,i)=>hue(m,t,i*.25)));break;
+ case'flug':{const q=plane(1.1);q.position.set(0,p.h+3.5,0);g.add(q);for(let i=0;i<6;i++)box(.8,.05,4,0xffffff,-12+i*4.8,.33,FZ+7,g);
+  const fp=plane(1.6);S.add(fp);anim.push(t=>{const a=t*.22;fp.position.set(Math.cos(a)*60,32,-20+Math.sin(a)*60);fp.rotation.y=-Math.atan2(Math.cos(a),-Math.sin(a))});break}
+ case'disco':{const n=[-5,0,5].map(x=>box(4,6,.3,0xff00aa,x,6,FZ+.3,g,0xff00aa));anim.push(t=>n.forEach((m,i)=>hue(m,t,i*.33)));
+  const ball=mk(new THREE.SphereGeometry(2.2,20,14),new THREE.MeshStandardMaterial({color:0xdddddd,metalness:1,roughness:.15}),0,p.h+3.6,0,g);anim.push((t)=>ball.rotation.y=t*2);break}
+ case'bau':{cyl(.5,.5,26,0xf1c40f,12,13,-2,g,4);const arm=new THREE.Group();arm.position.set(12,26,-2);g.add(arm);box(24,.8,.8,0xf1c40f,-8,0,0,arm);box(3,2,2,0x555555,5,-.5,0,arm);box(.15,8,.15,0x222222,-16,-4,0,arm);box(1.5,1,1.5,0xe67e22,-16,-8.5,0,arm);anim.push(t=>arm.rotation.y=Math.sin(t*.3)*1.2);
+  for(let i=-3;i<=3;i++)mk(new THREE.ConeGeometry(.5,1.4,8),mt(0xff7a00),i*3.6,.9,FZ+2,g);mk(new THREE.ConeGeometry(4,3,10),mt(0x8b6b4a,1),-10,1.8,FZ+4,g);break}
+ case'shop':for(let i=0;i<8;i++){const a=box(2,.3,3.5,i%2?0xffffff:0xe74c3c,-7+i*2,5.4,FZ+1.5,g);a.rotation.x=.3}
+  const coin=cyl(2,2,.5,0xf1c40f,0,p.h+3,0,g,20);coin.rotation.x=Math.PI/2;anim.push(t=>coin.rotation.z=t*2);box(2,1.2,1.2,0xa0764a,-10,.9,FZ+3,g);box(2,1.2,1.2,0xa0764a,10,.9,FZ+3,g);break;
+ case'kino':box(14,3,.6,0xe74c3c,0,p.h-2,FZ+.5,g,0x551111);const bl=[];for(let i=0;i<10;i++)bl.push(box(.5,.5,.3,0xffee88,-6.3+i*1.4,p.h-3.8,FZ+.9,g,0xffcc33));anim.push(t=>bl.forEach((m,i)=>m.material.emissiveIntensity=(Math.floor(t*3)+i)%2?1:.2));
+  [0xf39c12,0x3498db,0x9b59b6].forEach((c,i)=>box(2.6,3.6,.2,c,-4.5+i*4.5,5,FZ+.2,g,c));break;
+ case'bib':[-6,-2,2,6].forEach(x=>cyl(.6,.6,7,0xf0e6d2,x,4,FZ+2,g,16));box(18,1,4.6,0xf0e6d2,0,7.8,FZ+2,g);box(10,.4,2,0xd9d0bf,0,.5,FZ+3.6,g);box(12,.4,1.5,0xd9d0bf,0,.3,FZ+4.4,g);break;
+ case'museum':[-5,0,5].forEach(x=>box(2.4,3.5,.2,[0xc0392b,0x2980b9,0xf39c12][(x+5)/5],x,7.4,FZ+.2,g));box(10,.4,2.4,0xd9d3c4,0,.5,FZ+3.5,g);box(12,.4,1.6,0xd9d3c4,0,.3,FZ+4.4,g);[-6,-2,2,6].forEach(x=>cyl(.5,.5,6,0xeee6d5,x,3.3,FZ+1.6,g,16));box(14,.7,3.6,0xeee6d5,0,6.6,FZ+1.6,g);mk(new THREE.SphereGeometry(4,20,10,0,6.3,0,1.57),mt(0x6aa7a0,.4),0,p.h+1.3,0,g);break;
+ case'wald':{for(let i=0;i<26;i++){const a=rnd()*6.28,r=3+rnd()*10;tree(p.x+Math.cos(a)*r*1.1,p.z+Math.sin(a)*r*.8-2,1+rnd()*.7)}for(let i=0;i<14;i++)mk(new THREE.SphereGeometry(.35,8,6),mt(0x8a8a8a,1),rnd()*22-11,.3,rnd()*18-9,g);box(2.6,.05,20,0x8b6b4a,0,.33,0,g);break}
+ case'park':{for(let i=0;i<12;i++){const a=i/12*6.28;tree(p.x+Math.cos(a)*11.5,p.z+Math.sin(a)*9.5-(Math.sin(a)>.7?3:0),1)}
+  cyl(3.6,3.6,.9,0xaaaaaa,0,.7,0,g,24);cyl(3.1,3.1,.2,0x4aa8e8,0,1.2,0,g,24);const j=mk(new THREE.ConeGeometry(.5,3,10),new THREE.MeshStandardMaterial({color:0xaee3ff,transparent:true,opacity:.7}),0,2.8,0,g);anim.push(t=>j.scale.y=1+Math.sin(t*4)*.15);
+  [-7,7].forEach(x=>{box(3,.3,1,0x8b5a2b,x,1,5,g);box(3,.8,.2,0x8b5a2b,x,1.5,5.5,g)});for(let i=0;i<40;i++)mk(new THREE.SphereGeometry(.2,6,5),mt([0xff5577,0xffdd33,0xffffff,0xaa66ff][i%4]),rnd()*24-12,.4,rnd()*20-10,g);break}
+ case'strasse':{for(let i=-4;i<=4;i++)box(.9,.04,4,0xffffff,i*1.4-8,.33,10,g);box(5,.3,2,0x666666,-10,3.6,-6,g);[-12,-8].forEach(x=>box(.2,3.4,.2,0x333333,x,1.9,-6,g));box(3.6,.4,1,0x7a5a3a,-10,1.2,-6,g);
+  cyl(.15,.15,6,0x333333,11,3.3,8,g,8);[0xff2200,0xffaa00,0x22cc44].forEach((c,i)=>box(.5,.5,.5,c,11,5.8-i*.6,8.3,g,c));
+  [[0xd32f2f,0],[0x1976d2,2.1],[0xf9a825,4.2]].forEach(([c,o])=>{const q=car(c);anim.push(t=>{const a=t*.5+o,x=Math.cos(a)*10,z=Math.sin(a)*7;q.position.set(p.x+x,0,p.z+z);q.rotation.y=-Math.atan2(7*Math.cos(a),-10*Math.sin(a))})});break}}
+ sign(p,(has?p.h:8)+5.5);
+ const r=mk(new THREE.RingGeometry(1.6,2.6,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:new THREE.Color(p.c).offsetHSL(0,.3,.25),transparent:true,opacity:.9}),p.x,.4,p.z+11);r.castShadow=false;rings.push(r)}
+PL.forEach(bld);
+mk(new THREE.CylinderGeometry(18,18,.3,40),new THREE.MeshStandardMaterial({color:0x3d9bd8,roughness:.1,metalness:.3}),90,.2,60).castShadow=false;box(3,.3,10,0x8b5a2b,90,.5,48);for(let i=0;i<14;i++){const a=i/14*6.28;tree(90+Math.cos(a)*22,60+Math.sin(a)*22,1)}
+/* Verkehr */
+const CC=[0xd32f2f,0x1976d2,0xf9a825,0xeeeeee,0x2e7d32,0x6a1b9a,0x111111,0xff6f00],traffic=[];
+[['x',-30],['x',30],['x',90],['z',-60],['z',0],['z',60]].forEach(([ax,ln],i)=>[1,-1].forEach((d,j)=>traffic.push({c:car(CC[(i*2+j)%8]),ax,ln,d,p:-130+rnd()*260,v:7+rnd()*5})));
+anim.push((t,dt)=>traffic.forEach(q=>{q.p+=q.v*q.d*dt;if(Math.abs(q.p)>150)q.p=-150*Math.sign(q.p);const o=q.d*2.1;
+ if(q.ax==='x'){q.c.position.set(q.p,0,q.ln+o);q.c.rotation.y=q.d>0?0:Math.PI}else{q.c.position.set(q.ln-o,0,q.p);q.c.rotation.y=q.d>0?-Math.PI/2:Math.PI/2}}));
+anim.push(t=>rings.forEach((r,i)=>{const s=1+Math.sin(t*3+i)*.12;r.scale.set(s,1,s)}));
+/* ---------- Spielfigur ---------- */
+const char=new THREE.Group();S.add(char);const P={x:0,z:26};
+const skin=mt(0xf2c7a0);
+box(1.1,1.2,.7,0xff6b35,0,1.7,0,char);cyl(.52,.56,1.2,0xff6b35,0,1.7,0,char,18).scale.z=.7;
+mk(new THREE.SphereGeometry(.42,22,16),skin,0,2.65,0,char);
+mk(new THREE.SphereGeometry(.46,22,12,0,6.3,0,1.45),mt(0x3b2a1a),0,2.72,-.03,char);
+[-1,1].forEach(s=>{mk(new THREE.SphereGeometry(.06,8,6),mt(0x111111),s*.15,2.66,.39,char);mk(new THREE.SphereGeometry(.1,8,6),skin,s*.43,2.62,0,char)});
+box(.7,.9,.35,0x2d9cdb,0,1.8,-.5,char);
+const mkLimb=(x,y,w,h,c)=>{const g=new THREE.Group();g.position.set(x,y,0);char.add(g);box(w,h,.34,c,0,-h/2,0,g);return g};
+const LL=mkLimb(-.25,1.1,.32,1.1,0x2b4a8b),LR=mkLimb(.25,1.1,.32,1.1,0x2b4a8b),AL=mkLimb(-.68,2.2,.24,.95,0xff6b35),AR=mkLimb(.68,2.2,.24,.95,0xff6b35);
+const gear=new THREE.Group();char.add(gear);
+function setGear(){while(gear.children.length)gear.remove(gear.children[0]);const id=st.eq;if(!id)return;
+ if(id==='stoepsel')[-1,1].forEach(s=>mk(new THREE.SphereGeometry(.13,10,8),mt(0xff8c00),s*.48,2.62,0,gear));
+ else{const c=id==='kapsel'?0xe74c3c:0x2980b9;[-1,1].forEach(s=>{mk(new THREE.CylinderGeometry(.27,.27,.22,18),mt(c),s*.52,2.62,0,gear).rotation.z=Math.PI/2});mk(new THREE.TorusGeometry(.52,.05,8,24,Math.PI),mt(0x222222),0,2.64,0,gear)}}
+let nameSp;function setName(n){if(nameSp)char.remove(nameSp);const c=cv(256,64,(g,w,h)=>{g.fillStyle='rgba(14,28,48,.85)';rr(g,2,2,w-4,h-4,22);g.fill();g.fillStyle='#fff';g.font='bold '+(34-Math.max(0,n.length-9)*2)+'px system-ui,sans-serif';g.textAlign='center';g.fillText(n,w/2,44)});nameSp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(c),depthTest:false,transparent:true,fog:false}));nameSp.scale.set(5,1.25,1);nameSp.position.y=4.1;nameSp.renderOrder=10;char.add(nameSp)}
+let wk=0,sw=0,stepT=0;
+/* ---------- Eingabe ---------- */
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const J=$('joy'),K=J.firstElementChild;let jid=null,jv={x:0,y:0};
+function mvJ(e){const r=J.getBoundingClientRect(),m=r.width/2-8;let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const l=Math.hypot(dx,dy);if(l>m){dx*=m/l;dy*=m/l}K.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px))`;jv={x:dx/m,y:-dy/m}}
+J.addEventListener('pointerdown',e=>{jid=e.pointerId;J.setPointerCapture(e.pointerId);mvJ(e)});J.addEventListener('pointermove',e=>{if(e.pointerId===jid)mvJ(e)});
+const endJ=e=>{if(e.pointerId===jid){jid=null;jv={x:0,y:0};K.style.transform='translate(-50%,-50%)'}};J.addEventListener('pointerup',endJ);J.addEventListener('pointercancel',endJ);
+let rot=0;[['bl',1],['br',-1]].forEach(([id,v])=>{const b=$(id);b.addEventListener('pointerdown',()=>rot=v);['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>rot=0))});
+$('bi').onclick=()=>{if(ready&&!paused)invUI()};$('bs').onclick=()=>{mute=!mute;$('bs').textContent=mute?'🔇':'🔊';if(mute)ambient(0,false)};
+const ray=new THREE.Raycaster(),cvs=$('c');let down=null;
+cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,lx:e.clientX,m:0}});
+cvs.addEventListener('pointermove',e=>{if(!down)return;down.m+=Math.abs(e.clientX-down.lx);yaw-=(e.clientX-down.lx)*.006;down.lx=e.clientX});
+cvs.addEventListener('pointerup',e=>{if(down&&down.m<10&&ready&&!paused)tap(e);down=null});
+function tap(e){ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight*2-1)},C);const h=ray.intersectObjects(pick,false)[0];
+ if(h){const p=h.object.userData.p;if(Math.hypot(P.x-p.x,P.z-p.z-11)<4){lock[p.id]=1;openPlace(p)}else target={x:p.x,z:p.z+11}}
+ else{const v=new THREE.Vector3();if(ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),v))target={x:v.x,z:v.z}}}
+/* ---------- Bewegung ---------- */
+function moveP(dt){
+ const ix=((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0)+jv.x,iy=((keys.w||keys.arrowup)?1:0)-((keys.s||keys.arrowdown)?1:0)+jv.y;
+ const s=Math.sin(yaw),c=Math.cos(yaw);let mx=0,mz=0;
+ if(Math.hypot(ix,iy)>.08){target=null;const m=Math.min(1,Math.hypot(ix,iy));mx=c*ix-s*iy;mz=-s*ix-c*iy;const l=Math.hypot(mx,mz)||1;mx=mx/l*m;mz=mz/l*m}
+ else if(target){const dx=target.x-P.x,dz=target.z-P.z,l=Math.hypot(dx,dz);if(l<.6)target=null;else{mx=dx/l;mz=dz/l}}
+ const mv=Math.hypot(mx,mz)>.05;
+ if(mv){P.x+=mx*SPD*dt;P.z+=mz*SPD*dt;
+  RC.forEach(r=>{const cx=clamp(P.x,r.x0,r.x1),cz=clamp(P.z,r.z0,r.z1),dx=P.x-cx,dz=P.z-cz,d=Math.hypot(dx,dz);if(d<1.1){if(d>0){P.x=cx+dx/d*1.1;P.z=cz+dz/d*1.1}else P.z=r.z1+1.1}});
+  P.x=clamp(P.x,-125,125);P.z=clamp(P.z,-100,125);
+  let da=Math.atan2(mx,mz)-char.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));char.rotation.y+=da*Math.min(1,dt*12);
+  stepT-=dt;if(stepT<=0){tone(90+rnd()*30,.05,'triangle',.03);stepT=.33}}
+ wk+=mv?dt*11:0;sw+=((mv?Math.sin(wk)*.75:0)-sw)*Math.min(1,dt*15);
+ LL.rotation.x=sw;LR.rotation.x=-sw;AL.rotation.x=-sw;AR.rotation.x=sw;
+ char.position.set(P.x,mv?Math.abs(Math.sin(wk))*.12:0,P.z);
+ PL.forEach(p=>{const d=Math.hypot(P.x-p.x,P.z-p.z-11);if(d<2.6&&!lock[p.id]){lock[p.id]=1;openPlace(p)}else if(d>5)lock[p.id]=0})}
+/* Stadtlärm (nur Anzeige) */
+function cityDb(){let s=Math.pow(10,3.8);PL.forEach(p=>{const d=Math.max(8,Math.hypot(P.x-p.x,P.z-p.z)),L=p.db-12-20*Math.log10(d/8);s+=Math.pow(10,L/10)});return Math.round(10*Math.log10(s))}
+/* ---------- HUD & Fenster ---------- */
+function upd(){const h=Math.round(st.hp);$('hpv').textContent=h+' %';const b=$('hpb');b.style.width=h+'%';b.style.background=h>66?'#2ecc71':h>33?'#f1c40f':'#e74c3c';
+ $('hps').textContent=h>66?'🟢 Gute Ohrgesundheit':h>33?'🟡 Zunehmende Belastung':'🔴 Starke Schädigung';
+ $('xpv').textContent=st.xp+'/100';$('xpb').style.width=st.xp+'%';
+ $('eq').innerHTML=st.eq?'Angelegt: '+pr(st.eq).e+' <b>'+pr(st.eq).n+'</b> (−'+pr(st.eq).red+' dB)':'Angelegt: <b>kein Schutz</b>';
+ $('vis').textContent=st.log.length+'/10';$('coin').textContent=st.coins}
+function modal(h){$('card').innerHTML=h;$('m').style.display='flex'}
+function closeM(){$('m').style.display='none';paused=false;mode=''}
+function chipsH(){return HRS.map(h=>`<span class="ch ${h==H?'on':''}" onclick="setH(${h})">${h<1?'30 Min':h+' Std'}</span>`).join('')}
+function chipsP(){return `<span class="ch ${!st.eq?'on':''}" onclick="eqp(null)">🚫 Kein Schutz</span>`+st.inv.map(id=>`<span class="ch ${st.eq==id?'on':''}" onclick="eqp('${id}')">${pr(id).e} ${pr(id).n}</span>`).join('')}
+function setH(h){H=h;infoUI()}
+function eqp(id){st.eq=id;setGear();upd();tone(500,.08);if(mode==='info')infoUI();else if(mode==='inv')invUI()}
+function openPlace(p){paused=true;target=null;cur=p;tone(800,.1,'sine',.05);p.id==='shop'?shopUI():infoUI()}
+function infoUI(){mode='info';const p=cur,e=effDb(p);
+ modal(`<div class="h1">${p.e} ${p.n}</div><div class="dbrow"><b style="color:${col(p.db)}">${p.db} dB</b> typische Lautstärke</div><div class="scale"><i style="left:${clamp((p.db-20)/1.1,0,100)}%"></i></div>
+ <p>🔈 ${p.d}</p><p class="warn">🩺 ${p.f}</p>
+ <div class="lab">⏱ Aufenthaltsdauer</div>${chipsH()}
+ <div class="lab">🛡️ Gehörschutz anlegen</div>${chipsP()}
+ <p>Pegel am Ohr: <b style="color:${col(e)}">${e} dB</b>${st.eq?` (−${pr(st.eq).red} dB durch Schutz)`:''}</p>
+ <div class="row"><button class="b" onclick="go()">Ort besuchen</button><button class="b g" onclick="closeM()">Zurück</button></div>`)}
+function go(){mode='run';const p=cur,e=effDb(p),hrs=H;
+ modal(`<div class="h1">${p.e} ${p.n}</div><div class="bigdb ${e>85?'sh':''}" id="bd">30 dB</div><div class="scale"><i id="sc"></i></div><p>${p.d}</p><div class="bar"><i id="vb" style="background:#4dd0ff"></i></div><p class="sm">Simulierte Zeit: ${hrs<1?'30 Min':hrs+' Std'} · ${st.eq?'mit '+pr(st.eq).n:'ohne Gehörschutz'}</p>`);
+ ambient(e,true);const t0=performance.now();
+ const iv=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/4500),v=Math.round(30+(e-30)*Math.min(1,k*2));
+  $('bd').textContent=v+' dB';$('bd').style.color=col(v);$('sc').style.left=clamp((v-20)/1.1,0,100)+'%';$('vb').style.width=k*100+'%';$('dbh').textContent=v;
+  if(k>=1){clearInterval(iv);done(p,e,hrs)}},60)}
+function done(p,e,hrs){ambient(0,false);const loss=Math.round(lossFn(e,hrs)*10)/10,raw=Math.round(lossFn(p.db,hrs)*10)/10,gain=Math.max(0,Math.round((p.db-30)/6)),q=st.eq?pr(st.eq):null;
+ st.hp=Math.max(0,Math.round((st.hp-loss)*10)/10);st.coins+=gain;st.log.push({n:p.n,db:p.db,e,prot:st.eq,loss,hrs,gain});upd();
+ loss>8?tone(170,.5,'sawtooth',.05):tone(660,.15,'sine',.05);
+ const fin=st.log.length>=10||st.hp<=0,f1=x=>x.toFixed(1).replace('.',',');let msg;
+ if(q)msg=`🛡️ ${q.n} hat den Pegel um ${q.red} dB gesenkt. Ohne Schutz hättest du <b>${f1(raw)} %</b> verloren.`+(e>=85?` <b>Restrisiko:</b> Mit ${e} dB am Ohr ist es immer noch laut – Pausen einlegen!`:'');
+ else msg=loss>=1?'Ohne Gehörschutz wurden deine Hörzellen stark belastet. Beschädigte Hörzellen wachsen nicht nach!':'Hier war kein Risiko für dein Gehör.';
+ modal(`<div class="h1">${p.e} Besuch beendet</div><p>Pegel am Ohr: <b style="color:${col(e)}">${e} dB</b> · Dauer: ${hrs<1?'30 Min':hrs+' Std'}</p>
+ <div class="bigdb" style="color:${loss>=1?'#ff6b6b':'#4cd68a'}">${loss>0?'−'+f1(loss):'±0'} %</div><p style="text-align:center;margin-top:-6px">Ohrgesundheit (jetzt ${Math.round(st.hp)} %)</p>
+ <p>${msg}</p><p>🪙 +${gain} Münzen für den Besuch</p>${fin?`<p class="warn">🏁 ${st.hp<=0?'Deine Ohrgesundheit ist bei 0 %.':'Du hast 10 Orte besucht.'} Das Spiel ist zu Ende!</p>`:''}
+ <div class="row"><button class="b" onclick="nxt(${fin})">${fin?'Zum Ergebnis ▶':'Weiter'}</button></div>`)}
+function nxt(f){f?endGame():closeM()}
+function shopUI(){mode='shop';modal(`<div class="h1">🏪 Gehörschutz-Shop</div><p>Deine Münzen: <b>🪙 ${st.coins}</b>. Gekaufter Schutz erscheint im Inventar – wähle ihn vor einem lauten Ort aus.</p>`+
+ PR.map(q=>{const own=st.inv.includes(q.id);return `<div class="prod"><div class="pe">${q.e}</div><div style="flex:1"><b>${q.n}</b> <span class="sm">(−${q.red} dB)</span><div class="sm">${q.t}</div></div><button class="b" ${own||st.coins<q.p?'disabled':''} onclick="buy('${q.id}')">${own?'✔ Gekauft':'🪙 '+q.p}</button></div>`}).join('')+`<div class="row"><button class="b g" onclick="closeM()">Schließen</button></div>`)}
+function buy(id){const q=pr(id);if(st.coins<q.p||st.inv.includes(id))return;st.coins-=q.p;st.inv.push(id);st.xp=Math.min(100,st.xp+q.xp);tone(900,.1);tone(1300,.15,'sine',.05);upd();shopUI()}
+function invUI(){mode='inv';paused=true;modal(`<div class="h1">🎒 Inventar</div>`+(st.inv.length?`<p>Wähle deinen Gehörschutz:</p>${chipsP()}`:'<p>Noch leer – im 🏪 Shop gibt es Gehörschutz.</p>')+`<div class="row"><button class="b g" onclick="closeM()">Schließen</button></div>`)}
+/* ---------- Ende ---------- */
+function aud(hp){const c=$('aud'),g=c.getContext('2d'),w=c.width,h=c.height,l=(100-hp)*.9,F=['250','500','1k','2k','4k','8k'],m=[.3,.35,.5,.8,1.1,.95],X=i=>40+i*(w-70)/5,Y=v=>20+v/100*(h-50);
+ g.fillStyle='#0b1a2e';g.fillRect(0,0,w,h);g.fillStyle='#2ecc7133';g.fillRect(40,Y(0),w-60,Y(20)-Y(0));g.strokeStyle='#fff3';g.fillStyle='#fff';g.font='12px sans-serif';
+ for(let i=0;i<=5;i++){g.beginPath();g.moveTo(40,Y(i*20));g.lineTo(w-20,Y(i*20));g.stroke();g.fillText(i*20,12,Y(i*20)+4)}F.forEach((f,i)=>g.fillText(f+' Hz',X(i)-14,h-10));
+ g.strokeStyle='#ff9f43';g.lineWidth=3;g.beginPath();F.forEach((f,i)=>{const y=Y(Math.min(100,l*m[i]+3));i?g.lineTo(X(i),y):g.moveTo(X(i),y)});g.stroke();g.fillText('Hörverlust in dB (oben = gut, grün = normal)',45,13)}
+function endGame(){paused=true;ambient(0,false);$('m').style.display='none';$('ui').style.display='none';
+ const hp=Math.round(st.hp),agg={};st.log.forEach(l=>{(agg[l.n]=agg[l.n]||{n:0,db:l.db}).n++});
+ const cat=hp>=80?['Sehr gute Ohrgesundheit',['Keine oder nur geringe Beeinträchtigung','Gespräche sind auch in Gruppen gut zu verstehen'],'😊 Alles bestens!']:
+ hp>=55?['Mittlere Ohrgesundheit',['Erste Schwierigkeiten bei hohen Tönen (Vogelzwitschern, S-Laute)','Sprache in lauter Umgebung (Restaurant) ist anstrengend','Gelegentlich leises Ohrenpfeifen möglich'],'🤔 Wie bitte?']:
+ hp>=30?['Geringe Ohrgesundheit',['Deutliche Hörminderung – oft Nachfragen nötig','Sprachverstehen in Lärm kaum möglich','Tinnitus (Ohrgeräusche) tritt häufig auf','Erhöhte Geräuschempfindlichkeit'],'😣 WIE BITTE?!']:
+ ['Sehr geringe Ohrgesundheit',['Starke Hörminderung, Hörgeräte nötig','Ständiger Tinnitus','Geräusche werden schnell als unangenehm laut empfunden','Gespräche stark erschwert, Rückzug aus lauten Situationen'],'😖 …?'];
+ const used=st.log.filter(l=>l.prot).length,tin=hp<55?'<text x="108" y="52" font-size="22" fill="#ff9f43">)))</text>':'';
+ const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+ $('end').innerHTML=`<div class="wrap"><h1>⏳ 40 Jahre später – Wie geht es deinen Ohren?</h1><p style="font-size:20px;margin-top:-6px">👤 ${esc(pname)}</p>
+ <div class="two"><div style="text-align:center"><svg viewBox="0 0 140 190" width="190"><rect x="35" y="98" width="70" height="66" rx="18" fill="#c0392b"/><rect x="48" y="160" width="16" height="28" fill="#34495e"/><rect x="76" y="160" width="16" height="28" fill="#34495e"/><circle cx="70" cy="62" r="34" fill="#f1c9a5"/><circle cx="36" cy="64" r="7" fill="#f1c9a5"/><circle cx="104" cy="64" r="7" fill="#f1c9a5"/><path d="M36 56Q36 22 70 22Q104 22 104 56Q92 38 70 38Q48 38 36 56Z" fill="#e6e6e6"/><circle cx="57" cy="64" r="9" fill="none" stroke="#333" stroke-width="2"/><circle cx="83" cy="64" r="9" fill="none" stroke="#333" stroke-width="2"/><path d="M66 64h8" stroke="#333" stroke-width="2"/><circle cx="57" cy="64" r="2.5" fill="#222"/><circle cx="83" cy="64" r="2.5" fill="#222"/><path d="M58 82Q70 90 82 82" stroke="#933" stroke-width="3" fill="none"/><path d="M118 110v78" stroke="#7a5a3a" stroke-width="5"/>${tin}</svg><div style="font-size:24px">${cat[2]}</div></div>
+ <div style="flex:1;min-width:240px"><div style="font-size:52px;font-weight:900;color:${hp>66?'#2ecc71':hp>33?'#f1c40f':'#e74c3c'}">${hp} %</div><h2 style="margin:0">${cat[0]}</h2><ul>${li(cat[1])}</ul></div></div>
+ <canvas id="aud" width="420" height="200" style="max-width:100%;border-radius:12px;margin:10px 0"></canvas>
+ <h3>📊 Deine Auswertung</h3><ul><li>Besuchte Orte: <b>${st.log.length}</b></li><li>Lärmorte: ${li(Object.entries(agg).map(([k,v])=>`${k} (${v.db} dB) × ${v.n}`)).replace(/<\/?li>/g,m=>m=='<li>'?'':' · ')}</li><li>Gehörschutz verwendet: <b>${used}</b> von ${st.log.length} Besuchen</li><li>Verlorene Ohrgesundheit: <b>${100-hp} %</b></li><li>Gekaufter Schutz: ${st.inv.length?st.inv.map(i=>pr(i).n).join(', '):'nichts gekauft'}</li></ul>
+ <p class="disc">ℹ️ Das ist ein vereinfachtes Lernmodell und keine medizinische Vorhersage für eine einzelne Person.</p>
+ <div class="msg"><h2>💙 Deine Ohren sind wertvoll – schütze sie rechtzeitig!</h2><ul><li>Lärm kann das Gehör dauerhaft schädigen.</li><li>Besonders hohe Lautstärken sind gefährlich.</li><li>Die Dauer der Lärmbelastung spielt eine wichtige Rolle.</li><li>Ohrstöpsel und Kapselgehörschutz können das Risiko reduzieren.</li><li>Regelmäßige Ruhepausen helfen, Lärmbelastungen zu vermeiden.</li><li>Hörschäden lassen sich häufig nicht rückgängig machen.</li></ul></div>
+ <button class="b" onclick="restart()">🔄 Spiel erneut starten</button></div>`;
+ $('end').style.display='block';$('end').scrollTop=0;aud(hp);if(hp<55)setTimeout(()=>tone(6000,2.5,'sine',.012),500)}
+function restart(){$('end').style.display='none';reset();P.x=0;P.z=26;yaw=0;target=null;setGear();upd();$('ui').style.display='block';paused=false;$('m').style.display='none'}
+function intro(){modal(`<div class="h1">🏙️ Lärm-City</div><p>Erkunde die Stadt und besuche <b>10 Orte</b>. Laute Orte schaden deiner <b>Ohrgesundheit</b> – je lauter und je länger, desto mehr. Mit <b>Gehörschutz</b> aus dem Shop kannst du dich schützen.</p>
+ <p>🚶 Bewegen: WASD/Pfeiltasten oder Joystick<br>👆 Tippe auf ein Gebäude, um hinzugehen<br>🔄 Kamera: Q/E, ⟲⟳ oder Wischen<br>🪙 Laute Orte bringen mehr Münzen – aber auch mehr Risiko!<br>🏪 Der Shop zählt nicht als Besuch.<br>🗺️ Die Minikarte zeigt dir den Weg.</p>
+ <p><b>Dein Name:</b><br><input id="nm" maxlength="14" placeholder="z. B. Alex" autocomplete="off" onkeydown="if(event.key=='Enter')startG()"></p>
+ <button class="b" onclick="startG()">🎮 Los geht’s</button>`)}
+function startG(){pname=($('nm').value||'').trim().slice(0,14)||'Spieler';au();ready=true;setName(pname);restart();setTimeout(()=>$('hint').style.opacity=0,14000)}
+const MM=$('mini'),mg=MM.getContext('2d');
+function drawMini(){const w=MM.width,h=MM.height,X=x=>(x+125)/250*w,Y=z=>(z+100)/225*h;mg.fillStyle='#35693f';mg.fillRect(0,0,w,h);mg.fillStyle='#3d9bd8';mg.beginPath();mg.arc(X(90),Y(60),9,0,6.3);mg.fill();mg.fillStyle='#555';[-30,30,90].forEach(l=>mg.fillRect(0,Y(l)-2,w,4));[-60,0,60].forEach(l=>mg.fillRect(X(l)-2,0,4,h));mg.font='13px sans-serif';mg.textAlign='center';PL.forEach(p=>mg.fillText(p.e,X(p.x),Y(p.z)+5));mg.fillStyle='#fff';mg.strokeStyle='#ff3b3b';mg.lineWidth=2;mg.beginPath();mg.arc(X(P.x),Y(P.z),4.5,0,6.3);mg.fill();mg.stroke()}
+/* ---------- Hauptschleife ---------- */
+let last=performance.now(),hud=40,hT=0;const camP=new THREE.Vector3(18,18,40);C.position.copy(camP);
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+ if(ready&&!paused){moveP(dt);if(rot)yaw+=rot*dt*1.6;if(keys.q)yaw+=dt*1.6;if(keys.e)yaw-=dt*1.6;hT+=dt;if(hT>.2){hT=0;hud+=(cityDb()-hud)*.5;$('dbh').textContent=Math.round(hud);drawMini()}}
+ anim.forEach(f=>f(t,dt));
+ camP.set(P.x+Math.sin(yaw)*24,18,P.z+Math.cos(yaw)*24);C.position.lerp(camP,1-Math.pow(.0005,dt));C.lookAt(P.x,2.5,P.z);
+ sun.position.set(P.x+70,100,P.z+45);sun.target.position.set(P.x,0,P.z);R.render(S,C)}
+setGear();intro();requestAnimationFrame(loop);
+</script></body></html>
