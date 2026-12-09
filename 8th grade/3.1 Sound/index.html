@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schall – Tonhöhe und Lautstärke</title>
+<style>
+:root{--navy:#17324d;--blue:#2878b9;--mint:#dff5ee;--yellow:#fff1c9;--pink:#ffe2df;--paper:#f4f7fb}
+*{box-sizing:border-box} body{margin:0;font-family:Arial, sans-serif;background:var(--paper);color:#182b3a}
+header{background:linear-gradient(120deg,#17324d,#2878b9);color:white;padding:22px 4vw}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.4rem)} header p{margin:8px 0 0;opacity:.9}
+main{max-width:1100px;margin:22px auto;padding:0 16px}.panel{background:white;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 5px 18px #17324d12}
+h2{margin:0 0 8px;color:var(--navy)} .hint{color:#506575;line-height:1.45}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.token{border:2px solid var(--blue);background:#e8f3fc;color:#124a76;padding:12px 18px;border-radius:13px;font-size:1.12rem;font-weight:bold;touch-action:none;user-select:none;cursor:grab}
+.token.selected{outline:4px solid #ffc94a;transform:translateY(-2px)}
+.taskgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wavecard,.picture{border:2px solid #d8e2eb;border-radius:15px;padding:14px;background:#fbfdff}
+.wavecard h3,.picture h3{margin:0 0 6px;font-size:1.08rem}
+svg{width:100%;height:100px;display:block}.axis{stroke:#8295a5;stroke-width:1.5}.wave{fill:none;stroke:#2878b9;stroke-width:4;stroke-linecap:round}
+.drop{min-height:48px;border:2px dashed #9aafbf;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-top:10px;padding:8px;color:#718493;font-weight:bold}
+.drop.over{background:#e4f4ff;border-color:#2878b9}.drop.correct{border:2px solid #25956b;background:#e2f7ed;color:#176444}.drop.wrong{border:2px solid #d85b54;background:#fff0ee;color:#9e302b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:12px;background:var(--navy);color:white;padding:12px 18px;font-size:1rem;font-weight:bold;cursor:pointer}
+button.secondary{background:#e8eef4;color:var(--navy)} #feedback{font-weight:bold;margin-top:12px;min-height:24px}
+.picture{display:flex;align-items:center;gap:12px;min-height:118px}.emoji{font-size:3rem;min-width:65px;text-align:center}.picture .drop{flex:1;margin:0;min-width:110px}
+.matchgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.small{font-size:.9rem;color:#637888}
+@media(max-width:650px){.taskgrid,.matchgrid{grid-template-columns:1fr}.panel{padding:15px}.picture{align-items:flex-start;flex-wrap:wrap}.picture .drop{width:100%;flex-basis:100%}}
+</style></head>
+<body>
+<header><h1>🔊 Schall: Tonhöhe und Lautstärke</h1><p>Wiederholung – erkennen, vergleichen und zuordnen</p></header>
+<main>
+<section class="panel">
+<h2>1. Ziehe die passenden Begriffe zu den Schwingungen.</h2>
+<p class="hint">Achte auf zwei Dinge: Wie oft schwingt die Linie? Und wie weit schwingt sie nach oben und unten?</p>
+<div class="pills" id="tokens1">
+<div class="token" draggable="true" data-word="hoch">hoch</div><div class="token" draggable="true" data-word="tief">tief</div>
+<div class="token" draggable="true" data-word="laut">laut</div><div class="token" draggable="true" data-word="leise">leise</div>
+</div>
+<div class="taskgrid">
+<div class="wavecard"><h3>A – Tonhöhe</h3><svg viewBox="0 0 300 100"><path class="axis" d="M5 50H295"/><path class="wave" d="M5 50 Q15 5 25 50 T45 50 T65 50 T85 50 T105 50 T125 50 T145 50 T165 50 T185 50 T205 50 T225 50 T245 50 T265 50 T285 50"/></svg><div class="drop" data-accept="hoch">Begriff hier ablegen</div></div>
+<div class="wavecard"><h3>B – Tonhöhe</h3><svg viewBox="0 0 300 100"><path class="axis" d="M5 50H295"/><path class="wave" d="M5 50 Q35 5 65 50 T125 50 T185 50 T245 50 T295 50"/></svg><div class="drop" data-accept="tief">Begriff hier ablegen</div></div>
+<div class="wavecard"><h3>C – Lautstärke</h3><svg viewBox="0 0 300 100"><path class="axis" d="M5 50H295"/><path class="wave" d="M5 50 Q25 -25 45 50 T85 50 T125 50 T165 50 T205 50 T245 50 T285 50"/></svg><div class="drop" data-accept="laut">Begriff hier ablegen</div></div>
+<div class="wavecard"><h3>D – Lautstärke</h3><svg viewBox="0 0 300 100"><path class="axis" d="M5 50H295"/><path class="wave" d="M5 50 Q25 35 45 50 T85 50 T125 50 T165 50 T205 50 T245 50 T285 50"/></svg><div class="drop" data-accept="leise">Begriff hier ablegen</div></div>
+</div>
+<div class="actions"><button onclick="checkSection('section1')">Überprüfen</button><button class="secondary" onclick="resetSection('section1')">Zurücksetzen</button></div><div id="feedback1" aria-live="polite"></div>
+</section>
+<section class="panel" id="section2">
+<h2>2. Ordne die Bilder zu.</h2>
+<p class="hint">Welche Eigenschaft passt am besten zum typischen Geräusch? Ziehe einen Begriff zum Bild. Jeder Begriff wird einmal verwendet.</p>
+<div class="pills" id="tokens2">
+<div class="token" draggable="true" data-word="hoch">hoch</div><div class="token" draggable="true" data-word="tief">tief</div>
+<div class="token" draggable="true" data-word="laut">laut</div><div class="token" draggable="true" data-word="leise">leise</div>
+</div>
+<div class="matchgrid">
+<div class="picture"><div class="emoji">🐦</div><div><h3>Zwitschernder Vogel</h3><div class="small">sein typischer Ton …</div></div><div class="drop" data-accept="hoch">Begriff ablegen</div></div>
+<div class="picture"><div class="emoji">🐄</div><div><h3>Brummende Kuh</h3><div class="small">ihr typischer Ton …</div></div><div class="drop" data-accept="tief">Begriff ablegen</div></div>
+<div class="picture"><div class="emoji">🥁</div><div><h3>Schlag auf eine Trommel</h3><div class="small">der kräftige Schlag klingt …</div></div><div class="drop" data-accept="laut">Begriff ablegen</div></div>
+<div class="picture"><div class="emoji">🤫</div><div><h3>Flüstern</h3><div class="small">die Stimme ist …</div></div><div class="drop" data-accept="leise">Begriff ablegen</div></div>
+</div>
+<div class="actions"><button onclick="checkSection('section2')">Überprüfen</button><button class="secondary" onclick="resetSection('section2')">Zurücksetzen</button></div><div id="feedback2" aria-live="polite"></div>
+</section>
+<section class="panel"><h2>Merke!</h2><p><b>Tonhöhe:</b> Je schneller bzw. häufiger eine Schwingung in einer bestimmten Zeit erfolgt, desto <b>höher</b> ist der Ton. Langsame Schwingungen erzeugen tiefere Töne.</p><p><b>Lautstärke:</b> Je größer die Auslenkung (Amplitude) der Schwingung, desto <b>lauter</b> ist der Ton. Kleine Auslenkung bedeutet leiser.</p></section>
+</main>
+<script>
+let dragged=null, selected=null;
+function setupTokens(){
+ document.querySelectorAll('.token').forEach(t=>{
+  t.addEventListener('dragstart',e=>{dragged=t;e.dataTransfer.setData('text/plain',t.dataset.word)});
+  t.addEventListener('click',()=>{document.querySelectorAll('.token').forEach(x=>x.classList.remove('selected'));selected=t;t.classList.add('selected')});
+  t.addEventListener('pointerdown',e=>{dragged=t;});
+ });
+ document.querySelectorAll('.drop').forEach(d=>{
+  d.addEventListener('dragover',e=>{e.preventDefault();d.classList.add('over')});
+  d.addEventListener('dragleave',()=>d.classList.remove('over'));
+  d.addEventListener('drop',e=>{e.preventDefault();d.classList.remove('over');put(d,dragged||findToken(e.dataTransfer.getData('text/plain')))});
+  d.addEventListener('click',()=>{if(selected){put(d,selected);selected.classList.remove('selected');selected=null}});
+  d.addEventListener('pointerup',()=>{if(dragged){put(d,dragged);dragged=null}});
+ });
+}
+function findToken(w){return [...document.querySelectorAll('.token')].find(t=>t.dataset.word===w)}
+function put(drop,token){if(!token)return;drop.textContent=token.dataset.word;drop.dataset.value=token.dataset.word;drop.classList.remove('correct','wrong');}
+function checkSection(id){
+ const sec=id==='section1'?document.querySelector('#tokens1').parentElement:document.querySelector('#section2');
+ let drops=sec.querySelectorAll('.drop'),good=0;
+ drops.forEach(d=>{let ok=d.dataset.value===d.dataset.accept;d.classList.toggle('correct',ok);d.classList.toggle('wrong',!ok);if(ok)good++});
+ let f=document.getElementById(id==='section1'?'feedback1':'feedback2');
+ f.textContent=good===drops.length?'🎉 Sehr gut! Alles richtig.':good+' von '+drops.length+' richtig. Überprüfe die rot markierten Felder.';
+}
+function resetSection(id){
+ const sec=id==='section1'?document.querySelector('#tokens1').parentElement:document.querySelector('#section2');
+ sec.querySelectorAll('.drop').forEach(d=>{d.textContent='Begriff '+(id==='section1'?'hier ablegen':'ablegen');delete d.dataset.value;d.classList.remove('correct','wrong')});
+ document.getElementById(id==='section1'?'feedback1':'feedback2').textContent='';
+}
+setupTokens();
+</script></body></html>
